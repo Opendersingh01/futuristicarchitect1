@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Services | Futuristic Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Outfit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --white: #f5f3ee;
+    --cream: #ede9e0;
+    --accent: #c8a96e;
+    --accent-dark: #a07840;
+    --grey: #6b6b6b;
+    --light-grey: #d4d0c8;
+    --border: rgba(200,169,110,0.25);
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Outfit', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    position: fixed;
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 99999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 40px; height: 40px;
+    border: 1px solid rgba(200,169,110,0.6);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 99998;
+    transform: translate(-50%, -50%);
+    transition: all 0.15s ease;
+  }
+
+  /* LOADER */
+  .loader {
+    position: fixed;
+    inset: 0;
+    background: var(--black);
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.8s ease, visibility 0.8s ease;
+  }
+  .loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  .loader-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 300;
+    letter-spacing: 0.3em;
+    color: var(--white);
+    overflow: hidden;
+  }
+  .loader-logo span { display: inline-block; animation: slideUp 0.8s ease forwards; opacity: 0; }
+  .loader-line {
+    width: 0; height: 1px;
+    background: var(--accent);
+    margin-top: 1.5rem;
+    animation: expandLine 1.5s ease 0.5s forwards;
+  }
+  .loader-sub {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.4em;
+    color: var(--accent);
+    margin-top: 1rem;
+    opacity: 0;
+    animation: fadeIn 0.5s ease 1.5s forwards;
+    text-transform: uppercase;
+  }
+  @keyframes slideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes expandLine { from { width: 0; } to { width: 200px; } }
+  @keyframes fadeIn { to { opacity: 1; } }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    padding: 1.5rem 4rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background 0.4s, padding 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(10,10,10,0.95);
+    padding: 1rem 4rem;
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+    font-weight: 400;
+    letter-spacing: 0.25em;
+    text-decoration: none;
+    color: var(--white);
+    text-transform: uppercase;
+  }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; align-items: center; }
+  .nav-links a {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--light-grey);
+    transition: color 0.3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -3px; left: 0;
+    width: 0; height: 1px;
+    background: var(--accent);
+    transition: width 0.3s ease;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+  .nav-links a.active { color: var(--accent); }
+  .nav-cta {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.7rem 1.5rem;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+  .nav-cta:hover { background: var(--accent); color: var(--black); }
+
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: none; background: none; border: none; padding: 5px; }
+  .hamburger span { display: block; width: 24px; height: 1px; background: var(--white); transition: all 0.3s; }
+
+  .mobile-menu {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: var(--black);
+    z-index: 999;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2.5rem;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .mobile-menu.open { opacity: 1; }
+  .mobile-menu a {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3rem;
+    font-weight: 300;
+    letter-spacing: 0.1em;
+    text-decoration: none;
+    color: var(--white);
+    transition: color 0.3s;
+  }
+  .mobile-menu a:hover { color: var(--accent); }
+
+  /* ── HERO ── */
+  .hero {
+    height: 100vh;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    text-align: center;
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #0d0d14 0%, #12111a 40%, #0a0a0a 100%);
+    z-index: 0;
+  }
+  .hero-bg::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 30% 50%, rgba(200,169,110,0.06) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 30%, rgba(200,169,110,0.04) 0%, transparent 50%);
+  }
+  .hero-grid-lines {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    opacity: 0.07;
+    background-image:
+      linear-gradient(to right, var(--accent) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--accent) 1px, transparent 1px);
+    background-size: 80px 80px;
+  }
+  .hero-arc-svg {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.12;
+  }
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 900px;
+    padding: 0 2rem;
+  }
+  .hero-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.4em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+    opacity: 0;
+  }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3.5rem, 9vw, 8rem);
+    font-weight: 300;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    margin-bottom: 2.5rem;
+    opacity: 0;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .hero-subtitle {
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(0.85rem, 1.5vw, 1rem);
+    font-weight: 300;
+    color: var(--light-grey);
+    letter-spacing: 0.08em;
+    max-width: 520px;
+    margin: 0 auto 3.5rem;
+    line-height: 1.9;
+    opacity: 0;
+  }
+  .hero-divider {
+    width: 60px; height: 1px;
+    background: var(--accent);
+    margin: 0 auto 3.5rem;
+    opacity: 0;
+  }
+  .hero-scroll-cue {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    opacity: 0;
+  }
+  .hero-scroll-cue span {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.5rem;
+    letter-spacing: 0.3em;
+    color: var(--grey);
+    text-transform: uppercase;
+  }
+  .scroll-line {
+    width: 1px;
+    height: 50px;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.4; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.2); }
+  }
+
+  /* ── SERVICE INDEX BAR ── */
+  .service-index {
+    background: rgba(200,169,110,0.04);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 1.2rem 4rem;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .service-index::-webkit-scrollbar { display: none; }
+  .service-index a {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--grey);
+    text-decoration: none;
+    padding: 0.4rem 1.5rem;
+    border-right: 1px solid var(--border);
+    white-space: nowrap;
+    transition: color 0.3s;
+    flex-shrink: 0;
+  }
+  .service-index a:first-child { padding-left: 0; }
+  .service-index a:hover { color: var(--accent); }
+
+  /* ── SECTION COMMONS ── */
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.35em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.2rem, 4.5vw, 4rem);
+    font-weight: 300;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+  }
+  .section-title em { font-style: italic; color: var(--accent); }
+  .section-body {
+    font-size: clamp(0.85rem, 1.3vw, 0.95rem);
+    font-weight: 300;
+    color: var(--light-grey);
+    line-height: 1.9;
+    max-width: 500px;
+  }
+  .accent-line {
+    width: 50px; height: 1px;
+    background: var(--accent);
+    margin-bottom: 2rem;
+  }
+
+  /* ── SERVICE BLOCKS ── */
+  .service-block {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+  .service-block.reverse { direction: rtl; }
+  .service-block.reverse > * { direction: ltr; }
+
+  .service-img-wrap {
+    position: relative;
+    overflow: hidden;
+    min-height: 600px;
+  }
+  .service-img-inner {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    transform-origin: center;
+    will-change: transform;
+  }
+  .service-img-inner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(10,10,10,0.3) 0%, transparent 60%);
+  }
+  .img-number {
+    position: absolute;
+    bottom: 2rem;
+    right: 2rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 5rem;
+    font-weight: 300;
+    color: rgba(200,169,110,0.2);
+    line-height: 1;
+    z-index: 2;
+    letter-spacing: -0.04em;
+  }
+  .img-clip-reveal {
+    position: absolute;
+    inset: 0;
+    background: var(--black);
+    transform-origin: left;
+    z-index: 3;
+  }
+  .service-block.reverse .img-clip-reveal { transform-origin: right; }
+
+  .service-text-wrap {
+    display: flex;
+    align-items: center;
+    padding: 6rem 5rem;
+    position: relative;
+  }
+  .service-block:nth-child(odd) .service-text-wrap {
+    background: var(--black);
+  }
+  .service-block:nth-child(even) .service-text-wrap {
+    background: #0e0e0e;
+  }
+  .service-text-inner { max-width: 480px; }
+  .service-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 2rem;
+  }
+  .service-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.5rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--border);
+    color: var(--grey);
+  }
+  .service-cta-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-top: 2.5rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--accent);
+    transition: gap 0.3s;
+  }
+  .service-cta-link:hover { gap: 1.3rem; }
+  .service-cta-link::after {
+    content: '→';
+    font-size: 0.9rem;
+  }
+
+  /* ── FEATURE HIGHLIGHTS ── */
+  .features-section {
+    padding: 8rem 4rem;
+    position: relative;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: #080808;
+  }
+  .features-header {
+    text-align: center;
+    max-width: 600px;
+    margin: 0 auto 6rem;
+  }
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+  }
+  .feature-item {
+    padding: 3rem 2.5rem;
+    border-right: 1px solid var(--border);
+    position: relative;
+    transition: background 0.4s;
+  }
+  .feature-item:last-child { border-right: none; }
+  .feature-item:hover { background: rgba(200,169,110,0.03); }
+  .feature-icon {
+    width: 48px; height: 48px;
+    margin-bottom: 1.5rem;
+    opacity: 0.7;
+  }
+  .feature-icon svg { width: 100%; height: 100%; }
+  .feature-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3rem;
+    font-weight: 300;
+    color: rgba(200,169,110,0.15);
+    position: absolute;
+    top: 1.5rem;
+    right: 2rem;
+    letter-spacing: -0.04em;
+  }
+  .feature-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    font-weight: 400;
+    margin-bottom: 0.8rem;
+    color: var(--white);
+  }
+  .feature-body {
+    font-size: 0.82rem;
+    color: var(--grey);
+    line-height: 1.8;
+    font-weight: 300;
+  }
+  .feature-line {
+    width: 0; height: 1px;
+    background: var(--accent);
+    margin-bottom: 1.5rem;
+    transition: width 0.6s ease;
+  }
+  .feature-item.in-view .feature-line { width: 30px; }
+
+  /* ── PROCESS ── */
+  .process-section {
+    padding: 8rem 4rem;
+    position: relative;
+  }
+  .process-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: end;
+    margin-bottom: 6rem;
+  }
+  .process-steps {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0;
+    position: relative;
+  }
+  .process-steps::before {
+    content: '';
+    position: absolute;
+    top: 28px;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background: var(--border);
+    z-index: 0;
+  }
+  .process-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 0 1rem;
+    position: relative;
+    z-index: 1;
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  .step-dot {
+    width: 56px; height: 56px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 2rem;
+    position: relative;
+    background: var(--black);
+    transition: border-color 0.4s, background 0.4s;
+  }
+  .step-dot::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    background: transparent;
+    transition: background 0.4s;
+  }
+  .process-step.in-view .step-dot {
+    border-color: var(--accent);
+  }
+  .process-step.in-view .step-dot::before {
+    background: rgba(200,169,110,0.15);
+  }
+  .step-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+  }
+  .step-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-weight: 400;
+    margin-bottom: 0.5rem;
+    color: var(--white);
+  }
+  .step-body {
+    font-size: 0.72rem;
+    color: var(--grey);
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  /* ── STATS STRIP ── */
+  .stats-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .stat-item {
+    padding: 3.5rem 3rem;
+    border-right: 1px solid var(--border);
+    text-align: center;
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 5vw, 4.5rem);
+    font-weight: 300;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+  .stat-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--grey);
+  }
+
+  /* ── ALL SERVICES GRID ── */
+  .all-services-section {
+    padding: 8rem 4rem;
+    background: #060606;
+  }
+  .all-services-header {
+    text-align: center;
+    margin-bottom: 5rem;
+  }
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+  .service-card {
+    background: var(--black);
+    padding: 3rem;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.4s;
+    cursor: none;
+  }
+  .service-card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%; height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.5s ease;
+  }
+  .service-card:hover { background: #0f0f0f; }
+  .service-card:hover::before { transform: scaleX(1); }
+  .card-img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    margin-bottom: 2rem;
+    filter: grayscale(20%);
+    transition: filter 0.4s, transform 0.5s;
+    display: block;
+  }
+  .service-card:hover .card-img {
+    filter: grayscale(0%);
+    transform: scale(1.02);
+  }
+  .card-img-wrap {
+    overflow: hidden;
+    margin-bottom: 2rem;
+  }
+  .card-number {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.5rem;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+  .card-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 400;
+    margin-bottom: 1rem;
+    color: var(--white);
+  }
+  .card-body {
+    font-size: 0.8rem;
+    color: var(--grey);
+    line-height: 1.8;
+    font-weight: 300;
+  }
+  .card-arrow {
+    display: inline-block;
+    margin-top: 1.5rem;
+    color: var(--accent);
+    font-size: 1.2rem;
+    transition: transform 0.3s;
+  }
+  .service-card:hover .card-arrow { transform: translateX(8px); }
+
+  /* ── CTA SECTION ── */
+  .cta-section {
+    padding: 10rem 4rem;
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    border-top: 1px solid var(--border);
+  }
+  .cta-bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 50%, rgba(200,169,110,0.07) 0%, transparent 70%);
+    z-index: 0;
+  }
+  .cta-content { position: relative; z-index: 1; max-width: 700px; margin: 0 auto; }
+  .cta-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.4em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+  }
+  .cta-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    font-weight: 300;
+    line-height: 1;
+    margin-bottom: 2rem;
+  }
+  .cta-title em { font-style: italic; color: var(--accent); }
+  .cta-sub {
+    font-size: 0.9rem;
+    color: var(--light-grey);
+    line-height: 1.8;
+    margin-bottom: 3.5rem;
+    font-weight: 300;
+  }
+  .cta-buttons {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .btn-primary {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 1rem 2.5rem;
+    background: var(--accent);
+    color: var(--black);
+    text-decoration: none;
+    transition: all 0.3s;
+    font-weight: 700;
+  }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn-outline {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 1rem 2.5rem;
+    border: 1px solid var(--border);
+    color: var(--light-grey);
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 5rem 4rem 2rem;
+  }
+  .footer-top {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 4rem;
+    margin-bottom: 4rem;
+  }
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 300;
+    letter-spacing: 0.2em;
+    text-decoration: none;
+    color: var(--white);
+    display: block;
+    margin-bottom: 1.5rem;
+    text-transform: uppercase;
+    line-height: 1.3;
+  }
+  .footer-tagline { font-size: 0.82rem; color: var(--grey); line-height: 1.8; margin-bottom: 2rem; }
+  .footer-contact { display: flex; flex-direction: column; gap: 0.5rem; }
+  .footer-contact a {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    color: var(--grey);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .footer-contact a:hover { color: var(--accent); }
+  .footer-col-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+  }
+  .footer-links { list-style: none; display: flex; flex-direction: column; gap: 0.7rem; }
+  .footer-links a {
+    font-size: 0.82rem;
+    color: var(--grey);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .footer-links a:hover { color: var(--white); }
+  .footer-bottom {
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-copy {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
+    color: var(--grey);
+  }
+  .footer-back-top {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-decoration: none;
+    transition: opacity 0.3s;
+  }
+  .footer-back-top:hover { opacity: 0.7; }
+
+  /* ── GSAP HIDDEN STATES ── */
+  .gsap-fade { opacity: 0; }
+  .gsap-from-left { opacity: 0; transform: translateX(-60px); }
+  .gsap-from-right { opacity: 0; transform: translateX(60px); }
+  .gsap-from-bottom { opacity: 0; transform: translateY(50px); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1100px) {
+    .service-block { grid-template-columns: 1fr; min-height: auto; }
+    .service-block.reverse { direction: ltr; }
+    .service-img-wrap { min-height: 50vw; }
+    .service-text-wrap { padding: 4rem 3rem; }
+    .features-grid { grid-template-columns: repeat(2, 1fr); }
+    .feature-item:nth-child(2) { border-right: none; }
+    .feature-item:nth-child(3), .feature-item:nth-child(4) { border-top: 1px solid var(--border); }
+    .process-steps { grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+    .process-steps::before { display: none; }
+    .process-step:nth-child(4), .process-step:nth-child(5) { margin-top: 0; }
+    .services-grid { grid-template-columns: repeat(2, 1fr); }
+    .footer-top { grid-template-columns: 1fr 1fr; gap: 3rem; }
+    .stats-strip { grid-template-columns: repeat(2, 1fr); }
+    .stat-item:nth-child(2) { border-right: none; }
+    .stat-item:nth-child(3), .stat-item:nth-child(4) { border-top: 1px solid var(--border); }
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 1.2rem 1.5rem; }
+    nav.scrolled { padding: 0.8rem 1.5rem; }
+    .nav-links, .nav-cta { display: none; }
+    .hamburger { display: flex; }
+    .hero { padding: 0 1.5rem; }
+    .service-index { padding: 1rem 1.5rem; }
+    .features-section, .process-section, .all-services-section, .cta-section { padding: 5rem 1.5rem; }
+    .features-grid { grid-template-columns: 1fr; }
+    .feature-item { border-right: none; border-bottom: 1px solid var(--border); }
+    .feature-item:last-child { border-bottom: none; }
+    .process-steps { grid-template-columns: 1fr 1fr; }
+    .services-grid { grid-template-columns: 1fr; }
+    .footer-top { grid-template-columns: 1fr; }
+    footer { padding: 3rem 1.5rem 1.5rem; }
+    .process-header { grid-template-columns: 1fr; }
+    .stats-strip { grid-template-columns: 1fr 1fr; }
+    .service-text-wrap { padding: 3rem 1.5rem; }
+    .cta-buttons { flex-direction: column; align-items: center; }
+    .hero-title { font-size: clamp(3rem, 14vw, 5rem); }
+  }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- LOADER -->
+<div>
+  <div class="loader-logo">
+    <span style="animation-delay:0.1s">F</span><span style="animation-delay:0.15s">U</span><span style="animation-delay:0.2s">T</span><span style="animation-delay:0.25s">U</span><span style="animation-delay:0.3s">R</span><span style="animation-delay:0.35s">I</span><span style="animation-delay:0.4s">S</span><span style="animation-delay:0.45s">T</span><span style="animation-delay:0.5s">I</span><span style="animation-delay:0.55s">C</span>
+  </div>
+  <div class="loader-line"></div>
+  <div class="loader-sub">Our Services</div>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="index.html" class="nav-logo">Futuristic<br>Architect</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="#">Studio</a></li>
+    <li><a href="services.html" class="active">Services</a></li>
+    <li><a href="#">Projects</a></li>
+    <li><a href="#">Contact</a></li>
+    <li><a href="#cta" class="nav-cta">Start a Project</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html" onclick="closeMobile()">Home</a>
+  <a href="#" onclick="closeMobile()">Studio</a>
+  <a href="services.html" onclick="closeMobile()">Services</a>
+  <a href="#" onclick="closeMobile()">Projects</a>
+  <a href="#cta" onclick="closeMobile()">Start a Project</a>
+</div>
+
+<!-- ══════════════ HERO ══════════════ -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid-lines"></div>
+  <div class="hero-arc-svg">
+    <svg viewBox="0 0 1200 700" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;">
+      <circle cx="600" cy="350" r="280" fill="none" stroke="#c8a96e" stroke-width="0.8"/>
+      <circle cx="600" cy="350" r="180" fill="none" stroke="#c8a96e" stroke-width="0.5"/>
+      <circle cx="600" cy="350" r="80" fill="none" stroke="#c8a96e" stroke-width="0.3"/>
+      <line x1="0" y1="350" x2="1200" y2="350" stroke="#c8a96e" stroke-width="0.4"/>
+      <line x1="600" y1="0" x2="600" y2="700" stroke="#c8a96e" stroke-width="0.4"/>
+      <rect x="200" y="120" width="800" height="460" fill="none" stroke="#c8a96e" stroke-width="0.5"/>
+      <line x1="200" y1="120" x2="600" y2="350" stroke="#c8a96e" stroke-width="0.3"/>
+      <line x1="1000" y1="580" x2="600" y2="350" stroke="#c8a96e" stroke-width="0.3"/>
+    </svg>
+  </div>
+  <div class="hero-content">
+    <div class="hero-eyebrow" id="heroEyebrow">— Our Disciplines —</div>
+    <h1 class="hero-title" id="heroTitle">
+      Where Vision<br><em>Becomes</em> Space
+    </h1>
+    <div class="hero-divider" id="heroDivider"></div>
+    <p class="hero-subtitle" id="heroSub">
+      Fifteen disciplines. One philosophy. We craft environments that transcend the ordinary — where architecture, form, and human experience converge into something enduring.
+    </p>
+  </div>
+  <div class="hero-scroll-cue" id="heroScroll">
+    <span>Explore</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- SERVICE INDEX BAR -->
+<div class="service-index">
+  <a href="#planning">Planning & Design</a>
+  <a href="#commercial">Commercial</a>
+  <a href="#interior">Interior</a>
+  <a href="#surveying">Surveying</a>
+  <a href="#industrial">Industrial</a>
+  <a href="#landscape">Landscape</a>
+  <a href="#township">Township</a>
+  <a href="#authority">Authority Work</a>
+  <a href="#vastu">Vastu Shastra</a>
+  <a href="#institutional">Institutional</a>
+  <a href="#structural">Structural</a>
+  <a href="#facade">Façade & 3D</a>
+  <a href="#consultancy">Consultancy</a>
+  <a href="#costing">Costing</a>
+</div>
+
+<!-- ══════════════ FEATURED SERVICES (Alternating Blocks) ══════════════ -->
+
+<!-- 01 · Planning & Designing -->
+<section class="service-block" id="planning">
+  <div class="service-img-wrap">
+    <div class="service-img-inner" style="background-image:url('images/planning_designing.png');"></div>
+    <div class="img-clip-reveal" id="clip-01"></div>
+    <div class="img-number">01</div>
+  </div>
+  <div class="service-text-wrap">
+    <div class="service-text-inner gsap-from-right" id="txt-01">
+      <div class="section-label">Architecture · Planning</div>
+      <div class="accent-line"></div>
+      <h2 class="section-title">Planning &<br><em>Designing</em></h2>
+      <p class="section-body">
+        Every masterpiece begins with a vision drawn in precise lines. Our planning and design process is a meticulous dialogue between aspiration and structure — translating your ambitions into blueprints that are as analytically rigorous as they are artistically resonant. We don't simply plan spaces; we architect possibilities.
+      </p>
+      <div class="service-tags">
+        <span class="service-tag">Architectural Plans</span>
+        <span class="service-tag">Site Analysis</span>
+        <span class="service-tag">Concept Development</span>
+        <span class="service-tag">Working Drawings</span>
+      </div>
+      <a href="#cta" class="service-cta-link">Begin Your Vision</a>
+    </div>
+  </div>
+</section>
+
+<!-- 02 · Commercial Designing -->
+<section class="service-block reverse" id="commercial">
+  <div class="service-img-wrap">
+    <div class="service-img-inner" style="background-image:url('images/commercial_designing.png');"></div>
+    <div class="img-clip-reveal" id="clip-02"></div>
+    <div class="img-number">02</div>
+  </div>
+  <div class="service-text-wrap">
+    <div class="service-text-inner gsap-from-left" id="txt-02">
+      <div class="section-label">Commerce · Brand</div>
+      <div class="accent-line"></div>
+      <h2 class="section-title">Commercial<br><em>Designing</em></h2>
+      <p class="section-body">
+        Commercial architecture is the language a brand speaks in three dimensions. We design corporate campuses, retail destinations, and mixed-use developments that command presence — spaces where ambition is expressed through every façade, every corridor, every carefully considered detail that defines the experience of arrival.
+      </p>
+      <div class="service-tags">
+        <span class="service-tag">Corporate Offices</span>
+        <span class="service-tag">Retail Spaces</span>
+        <span class="service-tag">Mixed-Use Buildings</span>
+        <span class="service-tag">Brand Architecture</span>
+      </div>
+      <a href="#cta" class="service-cta-link">Explore Commercial</a>
+    </div>
+  </div>
+</section>
+
+<!-- 03 · Interior Designing -->
+<section class="service-block" id="interior">
+  <div class="service-img-wrap">
+    <div class="service-img-inner" style="background-image:url('images/interior_designing.png');"></div>
+    <div class="img-clip-reveal" id="clip-03"></div>
+    <div class="img-number">03</div>
+  </div>
+  <div class="service-text-wrap">
+    <div class="service-text-inner gsap-from-right" id="txt-03">
+      <div class="section-label">Interiors · Atmosphere</div>
+      <div class="accent-line"></div>
+      <h2 class="section-title">Interior<br><em>Designing</em></h2>
+      <p class="section-body">
+        Within every wall lies an invitation — to feel, to inhabit, to belong. Our interior design practice crafts atmospheric environments where materiality, light, and spatial proportion orchestrate emotion. From curated stone finishes to bespoke millwork, we compose interiors that are unmistakably individual and timelessly refined.
+      </p>
+      <div class="service-tags">
+        <span class="service-tag">Residential Interiors</span>
+        <span class="service-tag">Luxury Fit-outs</span>
+        <span class="service-tag">Lighting Design</span>
+        <span class="service-tag">Material Curation</span>
+      </div>
+      <a href="#cta" class="service-cta-link">Craft Your Interior</a>
+    </div>
+  </div>
+</section>
+
+<!-- 04 · Landscape Designing -->
+<section class="service-block reverse" id="landscape">
+  <div class="service-img-wrap">
+    <div class="service-img-inner" style="background-image:url('images/landscape_designing.png');"></div>
+    <div class="img-clip-reveal" id="clip-04"></div>
+    <div class="img-number">04</div>
+  </div>
+  <div class="service-text-wrap">
+    <div class="service-text-inner gsap-from-left" id="txt-04">
+      <div class="section-label">Landscape · Nature</div>
+      <div class="accent-line"></div>
+      <h2 class="section-title">Landscape<br><em>Designing</em></h2>
+      <p class="section-body">
+        Architecture does not end at the threshold. Our landscape design practice weaves nature into the architectural narrative — sculpting terrain, curating botanical palettes, and orchestrating light and shadow across open spaces. The result is an immersive continuity between built form and the living world that surrounds it.
+      </p>
+      <div class="service-tags">
+        <span class="service-tag">Garden Design</span>
+        <span class="service-tag">Hardscape Planning</span>
+        <span class="service-tag">Water Features</span>
+        <span class="service-tag">Ecological Design</span>
+      </div>
+      <a href="#cta" class="service-cta-link">Shape the Landscape</a>
+    </div>
+  </div>
+</section>
+
+<!-- STATS STRIP -->
+<div class="stats-strip">
+  <div class="stat-item">
+    <div class="stat-value"><span class="stat-num" data-target="500">0</span>+</div>
+    <div class="stat-label">Projects Delivered</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-value"><span class="stat-num" data-target="8">0</span></div>
+    <div class="stat-label">Years of Excellence</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-value"><span class="stat-num" data-target="15">0</span></div>
+    <div class="stat-label">Service Disciplines</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-value"><span class="stat-num" data-target="98">0</span>%</div>
+    <div class="stat-label">Client Satisfaction</div>
+  </div>
+</div>
+
+<!-- ══════════════ ALL SERVICES GRID ══════════════ -->
+<section class="all-services-section">
+  <div class="all-services-header gsap-from-bottom">
+    <div class="section-label">Complete Portfolio</div>
+    <h2 class="section-title">Every Discipline.<br><em>One Studio.</em></h2>
+  </div>
+
+  <div class="services-grid">
+
+    <div class="service-card gsap-from-bottom" id="surveying">
+      <div class="card-img-wrap">
+        <img src="images/surveying.png" alt="Surveying" class="card-img">
+      </div>
+      <div class="card-number">— 05</div>
+      <h3 class="card-title">Surveying</h3>
+      <p class="card-body">Precision begins at ground level. Our comprehensive surveying services establish the geodetic truth upon which every great structure is founded — topographical surveys, boundary demarcation, and soil analysis delivered with exacting accuracy.</p>
+      <span class="card-arrow">→</span>
+    </div>
+
+    <div class="service-card gsap-from-bottom" id="industrial">
+      <div class="card-img-wrap">
+        <img src="images/industrial_designing.png" alt="Industrial Designing" class="card-img">
+      </div>
+      <div class="card-number">— 06</div>
+      <h3 class="card-title">Industrial Designing</h3>
+      <p class="card-body">We design industrial environments where operational efficiency and architectural integrity coexist without compromise — factories, warehouses, and production facilities that are as intelligently planned as they are functionally exceptional.</p>
+      <span class="card-arrow">→</span>
+    </div>
+
+    <div class="service-card gsap-from-bottom" id="township">
+      <div class="card-img-wrap">
+        <img src="images/township_designing.png" alt="Township Designing" class="card-img">
+      </div>
+      <div class="card-number">— 07</div>
+      <h3 class="card-title">Township Designing</h3>
+      <p class="card-body">Entire communities, envisioned from above. Our township design practice masterplans integrated residential ecosystems — balancing density, open space, infrastructure, and human experience at the scale of the city, delivered as a cohesive whole.</p>
+      <span class="card-arrow">→</span>
+    </div>
+
+    <div class="service-card gsap-from-bottom" id="authority">
+      <div class="card-img-wrap">
+        <img src="images/authority_completion.png" alt="Authority Completion" class="card-img">
+      </div>
+      <div class="card-number">— 08</div>
+      <h3 class="card-title">Authority Completion</h3>
+      <p class="card-body">From initial permit filing to the final completion certificate, we navigate every regulatory milestone with expertise and discretion. Our authority completion service ensures your project transitions from vision to legal reality without delay or complication.</p>
+      <span class="card-arrow">→</span>
+    </div>
+
+    <div class="service-card gsap-from-bottom" id="vastu">
+      <div class="card-img-wrap">
+        <img src="images/vastu_shastra.png" alt="Vastu Shastra" class="card-img">
+      </div>
+      <div class="card-number">— 09</div>
+      <h3 class="card-title">Vastu Shastra</h3>
+      <p class="card-body">Ancient wisdom, contemporarily applied. Our Vastu Shastra consultancy integrates the cosmic geometry of traditional Indian architectural science with modern design sensibility — creating spaces that are not only beautiful, but energetically harmonious and spiritually aligned.</p>
+      <span class="card-arrow">→</span>
+    </div>
+
+    <div class="service-card gsap-from-bottom" id="institutional">
+      <div class="card-img-wrap">
+        <img src="images/institutional_designing.png" alt="Institutional Designing" class="card-img">
+      </div>
+      <div class="card-number">— 10</div>
+      <h3 class="card-title">Institutional Designing</h3>
+      <p class="card-body">Institutions shape generations. We design educational campuses, civic buildings, and healthcare environments where architectural aspiration meets civic responsibility — creating places that inspire the communities they serve for decades to come.</p>
+      <span class="card-arrow">→</span>
+    </div>
+
+    <div class="service-card gsap-from-bottom" id="structural">
+      <div class="card-img-wrap">
+        <img src="images/structure_designing.png" alt="Structure Designing" class="card-img">
+      </div>
+      <div class="card-number">— 11</div>
+      <h3 class="card-title">Structural Designing</h3>
+      <p class="card-body">The skeleton beneath the skin. Our structural engineering practice designs load-bearing systems of extraordinary elegance — RCC frameworks, steel structures, and hybrid systems that are calculated for permanence and optimised for material efficiency.</p>
+      <span class="card-arrow">→</span>
+    </div>
+
+    <div class="service-card gsap-from-bottom" id="facade">
+      <div class="card-img-wrap">
+        <img src="images/facade_3dview.png" alt="Facade and 3D View" class="card-img">
+      </div>
+      <div class="card-number">— 12</div>
+      <h3 class="card-title">Façade & 3D Visualisation</h3>
+      <p class="card-body">See tomorrow, today. Our photorealistic 3D visualisation and façade design service transforms architectural drawings into cinematic imagery — giving clients the rare ability to inhabit their future spaces before a single stone is laid.</p>
+      <span class="card-arrow">→</span>
+    </div>
+
+    <div class="service-card gsap-from-bottom" id="consultancy">
+      <div class="card-img-wrap">
+        <img src="images/Services_consultancy.png" alt="Services Consultancy" class="card-img">
+      </div>
+      <div class="card-number">— 13</div>
+      <h3 class="card-title">Services Consultancy</h3>
+      <p class="card-body">Expert guidance from conception to completion. Our consultancy practice offers independent architectural counsel — project feasibility, design review, value engineering, and strategic advisory for developers and private clients who demand informed, unbiased expertise.</p>
+      <span class="card-arrow">→</span>
+    </div>
+
+    <div class="service-card gsap-from-bottom" id="costing">
+      <div class="card-img-wrap">
+        <img src="images/costing_estimation.png" alt="Costing and Estimation" class="card-img">
+      </div>
+      <div class="card-number">— 14</div>
+      <h3 class="card-title">Costing & Estimation</h3>
+      <p class="card-body">Financial clarity at every stage. Our quantity surveying and cost estimation practice delivers precise bills of quantities, rate analysis, and project cost plans — ensuring your investment is structured, transparent, and protected from the first sketch to the final handover.</p>
+      <span class="card-arrow">→</span>
+    </div>
+
+    <div class="service-card gsap-from-bottom">
+      <div class="card-img-wrap">
+        <img src="images/authority_sanction.png" alt="Authority Sanction" class="card-img">
+      </div>
+      <div class="card-number">— 15</div>
+      <h3 class="card-title">Authority Sanction</h3>
+      <p class="card-body">Regulatory mastery, strategically applied. We prepare and submit sanction drawings that meet every statutory requirement — managing the approval process with the municipal corporation, development authority, and fire NOC departments on your behalf, end-to-end.</p>
+      <span class="card-arrow">→</span>
+    </div>
+
+    <!-- Empty card for grid balance with decorative content -->
+    <div class="service-card" style="display:flex;align-items:center;justify-content:center;min-height:300px;background:rgba(200,169,110,0.03);">
+      <div style="text-align:center;">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:3rem;color:rgba(200,169,110,0.2);margin-bottom:1rem;">∞</div>
+        <div class="section-label" style="margin-bottom:0.5rem;">And Beyond</div>
+        <p style="font-size:0.78rem;color:var(--grey);line-height:1.7;max-width:220px;margin:0 auto;">Every project is unique. Speak with us about your specific requirements.</p>
+        <a href="#cta" style="display:inline-block;margin-top:1.5rem;font-family:'Space Mono',monospace;font-size:0.55rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--accent);text-decoration:none;">Get in Touch →</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════ FEATURE HIGHLIGHTS ══════════════ -->
+<section class="features-section">
+  <div class="features-header gsap-from-bottom">
+    <div class="section-label">Why Choose Us</div>
+    <h2 class="section-title">The <em>Standard</em><br>We Set</h2>
+  </div>
+  <div class="features-grid">
+    <div class="feature-item" id="feat-1">
+      <div class="feature-num">01</div>
+      <div class="feature-icon">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="8" width="32" height="32" stroke="#c8a96e" stroke-width="1"/>
+          <line x1="8" y1="24" x2="40" y2="24" stroke="#c8a96e" stroke-width="0.8"/>
+          <line x1="24" y1="8" x2="24" y2="40" stroke="#c8a96e" stroke-width="0.8"/>
+          <circle cx="24" cy="24" r="5" stroke="#c8a96e" stroke-width="0.8"/>
+        </svg>
+      </div>
+      <div class="feature-line"></div>
+      <h3 class="feature-title">Precision by Design</h3>
+      <p class="feature-body">Every line drawn carries the weight of intention. Our studio operates at the intersection of analytical rigour and creative freedom, producing work where nothing is arbitrary and every detail is earned.</p>
+    </div>
+    <div class="feature-item" id="feat-2">
+      <div class="feature-num">02</div>
+      <div class="feature-icon">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="24" cy="24" r="16" stroke="#c8a96e" stroke-width="1"/>
+          <path d="M16 24 L20 28 L32 18" stroke="#c8a96e" stroke-width="1.2"/>
+        </svg>
+      </div>
+      <div class="feature-line"></div>
+      <h3 class="feature-title">End-to-End Mastery</h3>
+      <p class="feature-body">From the first pencil sketch to the authority completion certificate, we accompany every project through its entire lifecycle — eliminating the gaps that lead to delay, compromise, and cost overrun.</p>
+    </div>
+    <div class="feature-item" id="feat-3">
+      <div class="feature-num">03</div>
+      <div class="feature-icon">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="24,6 42,18 42,30 24,42 6,30 6,18" stroke="#c8a96e" stroke-width="1" fill="none"/>
+          <circle cx="24" cy="24" r="6" stroke="#c8a96e" stroke-width="0.8"/>
+        </svg>
+      </div>
+      <div class="feature-line"></div>
+      <h3 class="feature-title">Timeless Aesthetic</h3>
+      <p class="feature-body">We reject the fashionable in pursuit of the enduring. Our design philosophy is rooted in the timeless principles of proportion, materiality, and light — creating buildings that belong to no era and therefore to every era.</p>
+    </div>
+    <div class="feature-item" id="feat-4">
+      <div class="feature-num">04</div>
+      <div class="feature-icon">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8 40 L24 10 L40 40" stroke="#c8a96e" stroke-width="1" fill="none"/>
+          <line x1="14" y1="28" x2="34" y2="28" stroke="#c8a96e" stroke-width="0.8"/>
+        </svg>
+      </div>
+      <div class="feature-line"></div>
+      <h3 class="feature-title">Elevated Ambition</h3>
+      <p class="feature-body">We are not satisfied by adequacy. Every project receives the full creative and technical investment of our studio — regardless of scale — because we believe the finest architecture begins with the refusal to accept anything less.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ PROCESS ══════════════ -->
+<section class="process-section">
+  <div class="process-header">
+    <div class="gsap-from-left">
+      <div class="section-label">How We Work</div>
+      <h2 class="section-title">The Art of<br><em>Process</em></h2>
+    </div>
+    <div class="gsap-from-right">
+      <p style="font-size:0.9rem;color:var(--grey);line-height:1.9;font-weight:300;">Our five-stage methodology is a distillation of eighteen years of refining how great architecture is made — a framework that balances creative freedom with structural discipline at every step.</p>
+    </div>
+  </div>
+
+  <div class="process-steps">
+    <div class="process-step" id="step-1">
+      <div class="step-dot"><span class="step-num">01</span></div>
+      <h4 class="step-title">Discovery</h4>
+      <p class="step-body">We immerse ourselves in your vision, constraints, site conditions, and aspirations through an in-depth consultation process.</p>
+    </div>
+    <div class="process-step" id="step-2">
+      <div class="step-dot"><span class="step-num">02</span></div>
+      <h4 class="step-title">Concept</h4>
+      <p class="step-body">Our design team develops multiple conceptual directions — each a distinct architectural response to the brief, presented with clarity.</p>
+    </div>
+    <div class="process-step" id="step-3">
+      <div class="step-dot"><span class="step-num">03</span></div>
+      <h4 class="step-title">Development</h4>
+      <p class="step-body">The chosen concept is refined into full architectural drawings — plans, sections, elevations, and 3D visualisations aligned with your approval.</p>
+    </div>
+    <div class="process-step" id="step-4">
+      <div class="step-dot"><span class="step-num">04</span></div>
+      <h4 class="step-title">Sanctions</h4>
+      <p class="step-body">We manage all statutory approvals, building permits, and authority sanctions with precision and expertise on your behalf.</p>
+    </div>
+    <div class="process-step" id="step-5">
+      <div class="step-dot"><span class="step-num">05</span></div>
+      <h4 class="step-title">Delivery</h4>
+      <p class="step-body">Site supervision, quality control, and final handover — we remain present until your vision is fully realised in stone, glass, and light.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ CTA ══════════════ -->
+<section class="cta-section" id="cta">
+  <div class="cta-bg"></div>
+  <div class="cta-content">
+    <div class="cta-label gsap-fade">— Begin the Conversation —</div>
+    <h2 class="cta-title gsap-from-bottom">
+      Your Space,<br><em>Reimagined</em>
+    </h2>
+    <p class="cta-sub gsap-from-bottom">
+      Every extraordinary space begins with a single conversation. Tell us your vision — however formed or formless — and we will show you what is possible when ambition meets expertise.
+    </p>
+    <div class="cta-buttons gsap-from-bottom">
+      <a href="mailto:hello@futuristicarchitect.com" class="btn-primary">Start Your Project</a>
+      <a href="tel:+919876543210" class="btn-outline">Book a Consultation</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ FOOTER ══════════════ -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <a href="index.html" class="footer-logo">Futuristic<br>Architect</a>
+      <div class="footer-tagline">We create architecture rooted in precision and presence — bold forms, raw materiality, and timeless spaces that endure and inspire.</div>
+      <div class="footer-contact">
+        <a href="mailto:hello@futuristicarchitect.com">hello@futuristicarchitect.com</a>
+        <a href="tel:+919876543210">+91 98765 43210</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Navigation</div>
+      <ul class="footer-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="#">Studio</a></li>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="#">Projects</a></li>
+        <li><a href="#">News</a></li>
+        <li><a href="#cta">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Services</div>
+      <ul class="footer-links">
+        <li><a href="#planning">Architecture & Planning</a></li>
+        <li><a href="#landscape">Landscape Design</a></li>
+        <li><a href="#interior">Interior Design</a></li>
+        <li><a href="#township">Township Design</a></li>
+        <li><a href="#structural">Structural Design</a></li>
+        <li><a href="#vastu">Vastu Shastra</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Follow Us</div>
+      <ul class="footer-links">
+        <li><a href="#">Instagram</a></li>
+        <li><a href="#">LinkedIn</a></li>
+        <li><a href="#">Behance</a></li>
+        <li><a href="#">Pinterest</a></li>
+        <li><a href="#">YouTube</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2025 Futuristic Architect. All rights reserved.</div>
+    <a href="#" class="footer-back-top">↑ Back to Top</a>
+  </div>
+</footer>
+
+<!-- GSAP CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<script>
+  /* ── CURSOR ── */
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+  document.addEventListener('mousemove', e => {
+    mouseX = e.clientX; mouseY = e.clientY;
+    cursor.style.left = mouseX + 'px';
+    cursor.style.top = mouseY + 'px';
+  });
+  function animateRing() {
+    ringX += (mouseX - ringX) * 0.12;
+    ringY += (mouseY - ringY) * 0.12;
+    ring.style.left = ringX + 'px';
+    ring.style.top = ringY + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  document.querySelectorAll('a, button, .service-card, .feature-item, .process-step').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.width = '20px'; cursor.style.height = '20px';
+      ring.style.width = '60px'; ring.style.height = '60px';
+      ring.style.borderColor = 'rgba(200,169,110,0.9)';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.width = '10px'; cursor.style.height = '10px';
+      ring.style.width = '40px'; ring.style.height = '40px';
+      ring.style.borderColor = 'rgba(200,169,110,0.6)';
+    });
+  });
+
+  /* ── LOADER ── */
+  window.addEventListener('load', () => {
+  document.getElementById('loader').classList.add('hidden');
+  initGSAP();
+});
+
+  /* ── NAV SCROLL ── */
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 50) document.getElementById('navbar').classList.add('scrolled');
+    else document.getElementById('navbar').classList.remove('scrolled');
+  });
+
+  /* ── HAMBURGER ── */
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  let menuOpen = false;
+
+  hamburger.addEventListener('click', () => {
+    menuOpen = !menuOpen;
+    mobileMenu.style.display = menuOpen ? 'flex' : 'none';
+    setTimeout(() => { mobileMenu.classList.toggle('open', menuOpen); }, 10);
+    hamburger.querySelectorAll('span')[0].style.transform = menuOpen ? 'rotate(45deg) translate(4px, 4px)' : '';
+    hamburger.querySelectorAll('span')[1].style.opacity = menuOpen ? '0' : '1';
+    hamburger.querySelectorAll('span')[2].style.transform = menuOpen ? 'rotate(-45deg) translate(4px, -4px)' : '';
+  });
+
+  function closeMobile() {
+    menuOpen = false;
+    mobileMenu.classList.remove('open');
+    setTimeout(() => { mobileMenu.style.display = 'none'; }, 400);
+    hamburger.querySelectorAll('span')[0].style.transform = '';
+    hamburger.querySelectorAll('span')[1].style.opacity = '1';
+    hamburger.querySelectorAll('span')[2].style.transform = '';
+  }
+
+  /* ── GSAP ANIMATIONS ── */
+  function initGSAP() {
+    gsap.registerPlugin(ScrollTrigger);
+
+    /* HERO — staggered entrance */
+    const heroTl = gsap.timeline({ delay: 0.2 });
+    heroTl
+      .to('#heroEyebrow', { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out' })
+      .to('#heroTitle',   { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out' }, '-=0.5')
+      .to('#heroDivider', { opacity: 1, width: '60px', duration: 0.8, ease: 'power2.out' }, '-=0.6')
+      .to('#heroSub',     { opacity: 1, y: 0, duration: 0.9, ease: 'power2.out' }, '-=0.5')
+      .to('#heroScroll',  { opacity: 1, duration: 0.6, ease: 'power2.out' }, '-=0.2');
+
+    /* HERO BG subtle parallax */
+    gsap.to('.hero-bg', {
+      scrollTrigger: {
+        trigger: '.hero',
+        start: 'top top',
+        end: 'bottom top',
+        scrub: true
+      },
+      y: 80,
+      ease: 'none'
+    });
+
+    /* HERO arc rotate */
+    gsap.to('.hero-arc-svg svg', {
+      scrollTrigger: {
+        trigger: '.hero',
+        start: 'top top',
+        end: 'bottom top',
+        scrub: 2
+      },
+      rotation: 15,
+      scale: 1.05,
+      ease: 'none'
+    });
+
+    /* SERVICE BLOCKS — image clip reveal + text slide */
+    const serviceBlocks = [
+      { clip: '#clip-01', txt: '#txt-01', dir: 1 },
+      { clip: '#clip-02', txt: '#txt-02', dir: -1 },
+      { clip: '#clip-03', txt: '#txt-03', dir: 1 },
+      { clip: '#clip-04', txt: '#txt-04', dir: -1 },
+    ];
+
+    serviceBlocks.forEach(({ clip, txt, dir }) => {
+      const el = document.querySelector(clip);
+      const wrapper = el ? el.closest('.service-block') : null;
+      if (!wrapper) return;
+
+      // Image clip reveal (mask slide away)
+      gsap.to(clip, {
+        scrollTrigger: {
+          trigger: wrapper,
+          start: 'top 75%',
+          end: 'top 20%',
+          scrub: false,
+          toggleActions: 'play none none none'
+        },
+        scaleX: 0,
+        duration: 1.4,
+        ease: 'power4.inOut'
+      });
+
+      // Image subtle parallax
+      gsap.to(wrapper.querySelector('.service-img-inner'), {
+        scrollTrigger: {
+          trigger: wrapper,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: true
+        },
+        scale: 1.08,
+        y: -30,
+        ease: 'none'
+      });
+
+      // Text reveal
+      gsap.to(txt, {
+        scrollTrigger: {
+          trigger: wrapper,
+          start: 'top 65%',
+          toggleActions: 'play none none none'
+        },
+        opacity: 1,
+        x: 0,
+        duration: 1,
+        ease: 'power3.out',
+        delay: 0.3
+      });
+    });
+
+    /* ALL SERVICES GRID cards stagger */
+    gsap.utils.toArray('.service-card').forEach((card, i) => {
+      gsap.to(card, {
+        scrollTrigger: {
+          trigger: card,
+          start: 'top 88%',
+          toggleActions: 'play none none none'
+        },
+        opacity: 1,
+        y: 0,
+        duration: 0.8,
+        ease: 'power3.out',
+        delay: (i % 3) * 0.12
+      });
+    });
+
+    /* FEATURES SECTION header */
+    gsap.utils.toArray('.gsap-from-bottom').forEach(el => {
+      gsap.to(el, {
+        scrollTrigger: {
+          trigger: el,
+          start: 'top 85%',
+          toggleActions: 'play none none none'
+        },
+        opacity: 1,
+        y: 0,
+        duration: 1,
+        ease: 'power3.out'
+      });
+    });
+
+    /* FEATURES — stagger items */
+    gsap.utils.toArray('.feature-item').forEach((item, i) => {
+      gsap.from(item, {
+        scrollTrigger: {
+          trigger: item,
+          start: 'top 85%',
+          toggleActions: 'play none none none',
+          onEnter: () => item.classList.add('in-view')
+        },
+        opacity: 0,
+        y: 40,
+        duration: 0.9,
+        ease: 'power3.out',
+        delay: i * 0.12
+      });
+    });
+
+    /* PROCESS STEPS — cascade */
+    gsap.utils.toArray('.process-step').forEach((step, i) => {
+      gsap.to(step, {
+        scrollTrigger: {
+          trigger: '.process-steps',
+          start: 'top 70%',
+          toggleActions: 'play none none none'
+        },
+        opacity: 1,
+        y: 0,
+        duration: 0.9,
+        ease: 'power3.out',
+        delay: i * 0.18,
+        onComplete: () => step.classList.add('in-view')
+      });
+    });
+
+    /* LEFT/RIGHT reveals */
+    gsap.utils.toArray('.gsap-from-left').forEach(el => {
+      gsap.to(el, {
+        scrollTrigger: { trigger: el, start: 'top 80%', toggleActions: 'play none none none' },
+        opacity: 1, x: 0, duration: 1, ease: 'power3.out'
+      });
+    });
+    gsap.utils.toArray('.gsap-from-right').forEach(el => {
+      gsap.to(el, {
+        scrollTrigger: { trigger: el, start: 'top 80%', toggleActions: 'play none none none' },
+        opacity: 1, x: 0, duration: 1, ease: 'power3.out'
+      });
+    });
+
+    /* GSAP FADE */
+    gsap.utils.toArray('.gsap-fade').forEach(el => {
+      gsap.to(el, {
+        scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' },
+        opacity: 1, duration: 1, ease: 'power2.out'
+      });
+    });
+
+    /* CTA background parallax */
+    gsap.to('.cta-bg', {
+      scrollTrigger: {
+        trigger: '.cta-section',
+        start: 'top bottom',
+        end: 'bottom top',
+        scrub: true
+      },
+      scale: 1.3,
+      ease: 'none'
+    });
+
+    /* STATS COUNTER */
+    const statNums = document.querySelectorAll('.stat-num');
+    const statsStrip = document.querySelector('.stats-strip');
+    let counted = false;
+    ScrollTrigger.create({
+      trigger: statsStrip,
+      start: 'top 80%',
+      onEnter: () => {
+        if (counted) return;
+        counted = true;
+        statNums.forEach(el => {
+          const target = parseInt(el.dataset.target);
+          gsap.to({ val: 0 }, {
+            val: target,
+            duration: 2,
+            ease: 'power2.out',
+            onUpdate: function() { el.textContent = Math.floor(this.targets()[0].val); },
+            onComplete: () => { el.textContent = target; }
+          });
+        });
+      }
+    });
+
+    /* SERVICE INDEX smooth active highlight on scroll */
+    const sectionIds = ['planning','commercial','interior','landscape','surveying','industrial','township','authority','vastu','institutional','structural','facade','consultancy','costing'];
+    const indexLinks = document.querySelectorAll('.service-index a');
+
+    ScrollTrigger.create({
+      trigger: 'body',
+      start: 'top top',
+      end: 'bottom bottom',
+      onUpdate: () => {
+        sectionIds.forEach((id, i) => {
+          const sec = document.getElementById(id);
+          if (!sec || !indexLinks[i]) return;
+          const rect = sec.getBoundingClientRect();
+          if (rect.top <= 200 && rect.bottom > 200) {
+            indexLinks.forEach(l => l.style.color = '');
+            indexLinks[i].style.color = 'var(--accent)';
+          }
+        });
+      }
+    });
+  }
+
+  /* ── SMOOTH ANCHOR SCROLL ── */
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function(e) {
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+</script>
+</body>
+</html>
